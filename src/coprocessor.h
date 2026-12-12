@@ -28,6 +28,8 @@ class Coprocessor : public QObject
     Q_PROPERTY(bool available READ available NOTIFY availableChanged)
     Q_PROPERTY(bool hasTimepieceMode READ hasTimepieceMode NOTIFY capabilitiesChanged)
     Q_PROPERTY(bool hasHands READ hasHands NOTIFY capabilitiesChanged)
+    Q_PROPERTY(bool hasAodOffload READ hasAodOffload NOTIFY capabilitiesChanged)
+    Q_PROPERTY(bool aodOffloadEnabled READ aodOffloadEnabled WRITE setAodOffloadEnabled NOTIFY aodOffloadEnabledChanged)
 
 public:
     enum Hand { MinuteHand, HourHand };
@@ -40,6 +42,9 @@ public:
     bool available() const;
     bool hasTimepieceMode() const;
     bool hasHands() const;
+    bool hasAodOffload() const;
+    bool aodOffloadEnabled() const;
+    void setAodOffloadEnabled(bool enabled);
 
     Q_INVOKABLE void enterTimepieceMode();
     Q_INVOKABLE void moveHands(int minutePosition, int hourPosition);
@@ -49,6 +54,7 @@ public:
 signals:
     void availableChanged();
     void capabilitiesChanged();
+    void aodOffloadEnabledChanged();
 
 private slots:
     void onDisplayPropertiesChanged(const QString &interface, const QVariantMap &changed, const QStringList &invalidated);
