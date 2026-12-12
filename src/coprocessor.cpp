@@ -21,6 +21,7 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
+#include <QDBusVariant>
 #include <QDebug>
 
 static const char *Service = "org.asteroid.Coprocessor";
@@ -32,6 +33,7 @@ static const char *PropertiesInterface = "org.freedesktop.DBus.Properties";
 
 static const unsigned int TimepieceModeCapability = 1u << 1;
 static const unsigned int HandsCapability = 1u << 6;
+static const unsigned int AodOffloadCapability = 1u << 7;
 
 Coprocessor::Coprocessor(QObject *parent)
     : QObject(parent)
@@ -71,15 +73,20 @@ void Coprocessor::setAvailable(bool available)
         m_display.clear();
     emit availableChanged();
     emit capabilitiesChanged();
+    emit aodOffloadEnabledChanged();
 }
 
 void Coprocessor::updateDisplay(const QVariantMap &properties)
 {
     const bool capabilitiesChanged = properties.contains("Capabilities")
         && properties.value("Capabilities") != m_display.value("Capabilities");
+    const bool aodOffloadChanged = properties.contains("AodOffloadEnabled")
+        && properties.value("AodOffloadEnabled") != m_display.value("AodOffloadEnabled");
     m_display.insert(properties);
     if (capabilitiesChanged)
         emit this->capabilitiesChanged();
+    if (aodOffloadChanged)
+        emit aodOffloadEnabledChanged();
 }
 
 void Coprocessor::onDisplayPropertiesChanged(const QString &, const QVariantMap &changed, const QStringList &)
@@ -105,6 +112,32 @@ bool Coprocessor::hasTimepieceMode() const
 bool Coprocessor::hasHands() const
 {
     return supports(HandsCapability);
+}
+
+bool Coprocessor::hasAodOffload() const
+{
+    return supports(AodOffloadCapability);
+}
+
+bool Coprocessor::aodOffloadEnabled() const
+{
+    return m_display.value("AodOffloadEnabled").toBool();
+}
+
+void Coprocessor::setAodOffloadEnabled(bool enabled)
+{
+    if (!hasAodOffload() || enabled == aodOffloadEnabled())
+        return;
+    QDBusMessage set = QDBusMessage::createMethodCall(Service, DisplayPath, PropertiesInterface, "Set");
+    set << QString::fromLatin1(DisplayInterface) << QString::fromLatin1("AodOffloadEnabled")
+        << QVariant::fromValue(QDBusVariant(enabled));
+    auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(set), this);
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [](QDBusPendingCallWatcher *watcher) {
+        watcher->deleteLater();
+        const QDBusPendingReply<> reply = *watcher;
+        if (reply.isError())
+            qWarning() << "Coprocessor: setting AodOffloadEnabled failed:" << reply.error().message();
+    });
 }
 
 void Coprocessor::call(const QString &path, const QString &interface, const QString &method,
