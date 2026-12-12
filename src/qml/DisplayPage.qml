@@ -131,6 +131,20 @@ Item {
                 }
             }
 
+            RowSeparator {
+                visible: alwaysOnDisplay.value && coprocessor.hasAodOffload
+            }
+
+            LabeledSwitch {
+                height: rowHeight
+                width: parent.width
+                visible: alwaysOnDisplay.value && coprocessor.hasAodOffload
+                //% "Low-power AOD"
+                text: qsTrId("id-aod-offload")
+                checked: coprocessor.aodOffloadEnabled
+                onCheckedChanged: coprocessor.aodOffloadEnabled = checked
+            }
+
             RowSeparator {}
 
             OptionCycler {
