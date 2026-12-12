@@ -78,7 +78,7 @@
         <translation>బ్లూటూత్</translation>
     </message>
     <message id="id-display-page">
-        <location filename="../src/qml/DisplayPage.qml" line="177"/>
+        <location filename="../src/qml/DisplayPage.qml" line="191"/>
         <location filename="../src/qml/main.qml" line="88"/>
         <source>Display</source>
         <translation>ప్రదర్శన</translation>
@@ -119,19 +119,24 @@
         <source>Always on Display</source>
         <translation>ఎల్లప్పుడూ ప్రదర్శనలో ఉంటుంది</translation>
     </message>
+    <message id="id-aod-offload">
+        <location filename="../src/qml/DisplayPage.qml" line="143"/>
+        <source>Low-power AOD</source>
+        <translation type="unfinished"></translation>
+    </message>
     <message id="id-burn-in-protection">
-        <location filename="../src/qml/DisplayPage.qml" line="141"/>
+        <location filename="../src/qml/DisplayPage.qml" line="155"/>
         <source>Burn-in Protection</source>
         <oldsource>Burn in protection</oldsource>
         <translation type="unfinished"></translation>
     </message>
     <message id="id-tilt-to-wake">
-        <location filename="../src/qml/DisplayPage.qml" line="155"/>
+        <location filename="../src/qml/DisplayPage.qml" line="169"/>
         <source>Tilt-to-wake</source>
         <translation>వంపు నుండి మేల్కొలపండి</translation>
     </message>
     <message id="id-tap-to-wake">
-        <location filename="../src/qml/DisplayPage.qml" line="166"/>
+        <location filename="../src/qml/DisplayPage.qml" line="180"/>
         <source>Tap-to-wake</source>
         <translation>మేల్కొలపడానికి నొక్కండి</translation>
     </message>
